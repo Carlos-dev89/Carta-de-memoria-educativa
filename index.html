@@ -1,75 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Estudio - Tarjetas de aprendizaje</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
+    <header class="header">
+        <div class="brand">📚 Mi Estudio</div>
+        <span class="tagline">Tu espacio de aprendizaje</span>
+    </header>
 
-    <headerclass="header">
-        <div class="brand">📚 MI Estudio</div>
-        <span>tu espacio de aprendizaje</span>
-</header>
-
-<main class="container">
-    <section class="werlcome">
-        <h1>¡Bienvenido a estudiar!</h1>
-        <p>Crea tarjetas, practica y comprueba lo que has aprendido.</p>
+    <main class="container">
+        <section class="welcome">
+            <h1>¡Bienvenido a estudiar!</h1>
+            <p>Crea tarjetas, practica y comprueba lo que has aprendido.</p>
         </section>
 
         <section class="stats">
             <div class="stat">
-                <strong id="totalcards">0</strong>
+                <strong id="totalCards">0</strong>
                 <span>Tarjetas</span>
-                </div>
-                <div class="stat">
-                    <strong id="totalSubjects">0</strong>
-                    <span>Materias</span>
-                    </div>
-                    </section>
+            </div>
+            <div class="stat">
+                <strong id="totalSubjects">0</strong>
+                <span>Materias</span>
+            </div>
+        </section>
 
-                    <section class="panel">
-                        <h2>Crear una tarjeta</h2>
+        <section class="panel">
+            <h2>Crear una tarjeta</h2>
 
-                        <label for="Subject">Materia</label>
-                        <input id="subject" placeholder="Ej.Ciencias">
+            <label for="subject">Materia</label>
+            <input id="subject" placeholder="Ej. Ciencias">
 
-                        <label for="question">pregunta</label>
-                        <textarea id="question placeholder="Escribe tu pregunta"></textarea>
+            <label for="question">Pregunta</label>
+            <textarea id="question" placeholder="Escribe tu pregunta"></textarea>
 
-                        <label for="answer">Resouesta</label>
-                        <textarea id="answer" placeholder="Escribe la respuesta"></textarea>
+            <label for="answer">Respuesta</label>
+            <textarea id="answer" placeholder="Escribe la respuesta"></textarea>
 
-                        <button id="addButton">+ crear tarjeta</button>
-                        <p id="message" role="status"></p>
-                        </section>
+            <button id="addButton">+ Crear tarjeta</button>
+            <p id="message" role="status"></p>
+        </section>
 
-                        <section class="panel">
-                            <h2>Mis tarjetas de estudio</h2>
+        <section class="panel">
+            <h2>Mis tarjetas de estudio</h2>
 
-                            <label for="filter">Filtrar por materia</label>
-                            <select id="filter">
-                                <option value="all">Todas las materias</option>
-                                </select>
+            <label for="filter">Filtrar por materia</label>
+            <select id="filter">
+                <option value="all">Todas las materias</option>
+            </select>
 
-                                <div class="flashcard" id="flashcard" tabindex="0" role="button"
-                                arial label="voltear tarjeta">
-                                <span id="Cardlabel"PREGUNTA</span>
-                                    <h2> id="cardContent">Totavia no tines tarjetas</h2>
-                                      <p>Toca la tarjeta para levelar la respuesta</p>
-                                      <div>
+            <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Voltear tarjeta">
+                <span id="cardLabel" class="card-label">PREGUNTA</span>
+                <h2 id="cardContent">Todavía no tienes tarjetas</h2>
+                <p class="hint">Toca la tarjeta para ver la respuesta</p>
+            </div>
 
-                                        <div class="navigation">
-                                            <button id="previous">Anterior</button>
-                                            <span id="position">0 / 0</span>
-                                            <button id="next">Siguiente</button>
-                                            </div>
+            <div class="navigation">
+                <button id="previous">Anterior</button>
+                <span id="position">0 / 0</span>
+                <button id="next">Siguiente</button>
+            </div>
 
-                                            <div class="actions">
-                                                <button id="learned" class="secondary">✓ La aprendi</button>
-                                                <button id="delete" class="danger">Eliminar</button>
-                                                </div>
-                                            </section>
-                                            </main>
+            <div class="actions">
+                <button id="learned" class="secondary">✓ La aprendí</button>
+                <button id="delete" class="danger">Eliminar</button>
+            </div>
+        </section>
+    </main>
 
-                                            <footer>
-                                                Mi Estudio  © 2026. Aprende algo nuevo cada dia.
-                                                <footer>
+    <footer>
+        Mi Estudio © 2026. Aprende algo nuevo cada día.
+    </footer>
 
-                                                    <script src="script.js"></script>
-                                                </body>
-                                                </html>
+    <script src="script.js"></script>
+</body>
+</html>

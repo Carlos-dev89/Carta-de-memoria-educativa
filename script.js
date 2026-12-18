@@ -1,181 +1,190 @@
-const form = document.getElementById("cardForm");
+const STORAGE_KEY = "mi-estudio-tarjetas";
+
+let cards = [];
+let currentIndex = 0;
+let flipped = false;
+
 const subjectInput = document.getElementById("subject");
 const questionInput = document.getElementById("question");
 const answerInput = document.getElementById("answer");
-
+const addButton = document.getElementById("addButton");
+const messageEl = document.getElementById("message");
+const filterSelect = document.getElementById("filter");
 const flashcard = document.getElementById("flashcard");
-const cardSubject = document.getElementById("cardSubject");
+const cardLabel = document.getElementById("cardLabel");
 const cardContent = document.getElementById("cardContent");
-const cardCounter = document.getElementById("cardCounter");
-const stats = document.getElementById("stats");
-const subjectFilter = document.getElementById("subjectFilter");
+const positionEl = document.getElementById("position");
+const previousButton = document.getElementById("previous");
+const nextButton = document.getElementById("next");
+const learnedButton = document.getElementById("learned");
+const deleteButton = document.getElementById("delete");
+const totalCardsEl = document.getElementById("totalCards");
+const totalSubjectsEl = document.getElementById("totalSubjects");
 
-let cards = JSON.parse(localStorage.getItem("studyCards")) || [];
-let currentIndex = 0;
-let showingAnswer = false;
+function loadCards() {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        cards = stored ? JSON.parse(stored) : [];
+        if (!Array.isArray(cards)) cards = [];
+    } catch {
+        cards = [];
+    }
+}
 
 function saveCards() {
-  localStorage.setItem("studyCards", JSON.stringify(cards));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
 }
 
-function getVisibleCards() {
-  const filter = subjectFilter.value;
-
-  return cards
-    .map((card, index) => ({ ...card, originalIndex: index }))
-    .filter(card => filter === "Todas" || card.subject === filter);
+function visibleCards() {
+    const filter = filterSelect.value;
+    if (filter === "all") return cards;
+    return cards.filter((card) => card.subject === filter);
 }
 
-function updateSubjects() {
-  const selected = subjectFilter.value;
-  const subjects = [...new Set(cards.map(card => card.subject))];
-
-  subjectFilter.innerHTML = '<option value="Todas">Todas las materias</option>';
-
-  subjects.forEach(subject => {
-    const option = document.createElement("option");
-    option.value = subject;
-    option.textContent = subject;
-    subjectFilter.appendChild(option);
-  });
-
-  subjectFilter.value = subjects.includes(selected) ? selected : "Todas";
-}
-
-function renderCard() {
-  const visibleCards = getVisibleCards();
-
-  if (currentIndex >= visibleCards.length) {
-    currentIndex = 0;
-  }
-
-  if (visibleCards.length === 0) {
-    flashcard.innerHTML = `
-      <div class="empty">
-        <h3>No hay tarjetas todavía</h3>
-        <p>¡Crea tu primera tarjeta de estudio!</p>
-      </div>
-    `;
-    cardCounter.textContent = "0 / 0";
-    return;
-  }
-
-  const card = visibleCards[currentIndex];
-
-  cardSubject.textContent = card.subject;
-  cardContent.textContent = showingAnswer ? card.answer : card.question;
-  cardCounter.textContent = `${currentIndex + 1} / ${visibleCards.length}`;
-
-  flashcard.innerHTML = "";
-  const heading = document.createElement("h3");
-  heading.id = "cardSubject";
-  heading.textContent = card.subject;
-
-  const paragraph = document.createElement("p");
-  paragraph.id = "cardContent";
-  paragraph.textContent = showingAnswer ? card.answer : card.question;
-
-  flashcard.append(heading, paragraph);
-
-  updateStats();
+function showMessage(text) {
+    messageEl.textContent = text;
+    setTimeout(() => {
+        messageEl.textContent = "";
+    }, 3000);
 }
 
 function updateStats() {
-  const learned = cards.filter(card => card.learned).length;
-
-  stats.textContent =
-    `Total de tarjetas: ${cards.length} | Aprendidas: ${learned}`;
+    totalCardsEl.textContent = cards.length;
+    totalSubjectsEl.textContent = new Set(cards.map((c) => c.subject)).size;
 }
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
+function updateFilter() {
+    const current = filterSelect.value;
+    const subjects = [...new Set(cards.map((c) => c.subject))].sort();
+    filterSelect.innerHTML = '<option value="all">Todas las materias</option>';
+    for (const subject of subjects) {
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+        filterSelect.appendChild(option);
+    }
+    if (subjects.includes(current)) {
+        filterSelect.value = current;
+    } else {
+        filterSelect.value = "all";
+    }
+}
 
-  const subject = subjectInput.value.trim();
-  const question = questionInput.value.trim();
-  const answer = answerInput.value.trim();
+function render() {
+    const list = visibleCards();
 
-  if (!subject || !question || !answer) {
-    alert("Completa todos los campos.");
-    return;
-  }
+    if (currentIndex >= list.length) currentIndex = list.length - 1;
+    if (currentIndex < 0) currentIndex = 0;
 
-  cards.push({
-    subject,
-    question,
-    answer,
-    learned: false
-  });
+    flipped = false;
+    flashcard.classList.remove("flipped");
 
-  saveCards();
-  form.reset();
-  currentIndex = cards.length - 1;
-  showingAnswer = false;
+    if (list.length === 0) {
+        cardLabel.textContent = "PREGUNTA";
+        cardContent.textContent = "Todavía no tienes tarjetas";
+        positionEl.textContent = "0 / 0";
+    } else {
+        const card = list[currentIndex];
+        cardLabel.textContent = "PREGUNTA";
+        cardContent.textContent = card.question;
+        positionEl.textContent = `${currentIndex + 1} / ${list.length}`;
+    }
 
-  updateSubjects();
-  renderCard();
+    previousButton.disabled = currentIndex <= 0;
+    nextButton.disabled = currentIndex >= list.length - 1;
+    const hasCard = list.length > 0;
+    learnedButton.disabled = !hasCard;
+    deleteButton.disabled = !hasCard;
 
-  alert("¡Tarjeta creada correctamente!");
+    updateStats();
+}
+
+function getSubject() {
+    const value = subjectInput.value.trim();
+    return value || "General";
+}
+
+addButton.addEventListener("click", () => {
+    const question = questionInput.value.trim();
+    const answer = answerInput.value.trim();
+
+    if (!question || !answer) {
+        showMessage("Escribe la pregunta y la respuesta.");
+        return;
+    }
+
+    cards.push({
+        subject: getSubject(),
+        question: question,
+        answer: answer,
+        learned: false,
+    });
+    saveCards();
+    subjectInput.value = "";
+    questionInput.value = "";
+    answerInput.value = "";
+    updateFilter();
+    currentIndex = visibleCards().length - 1;
+    render();
+    showMessage("¡Tarjeta creada!");
 });
 
-function flipCard() {
-  if (getVisibleCards().length === 0) return;
-
-  showingAnswer = !showingAnswer;
-  renderCard();
-}
-
-function nextCard() {
-  const visibleCards = getVisibleCards();
-  if (visibleCards.length === 0) return;
-
-  currentIndex = (currentIndex + 1) % visibleCards.length;
-  showingAnswer = false;
-  renderCard();
-}
-
-function previousCard() {
-  const visibleCards = getVisibleCards();
-  if (visibleCards.length === 0) return;
-
-  currentIndex =
-    (currentIndex - 1 + visibleCards.length) % visibleCards.length;
-
-  showingAnswer = false;
-  renderCard();
-}
-
-function markLearned() {
-  const visibleCards = getVisibleCards();
-  if (visibleCards.length === 0) return;
-
-  const card = cards[visibleCards[currentIndex].originalIndex];
-  card.learned = !card.learned;
-
-  saveCards();
-  renderCard();
-}
-
-function deleteCard() {
-  const visibleCards = getVisibleCards();
-  if (visibleCards.length === 0) return;
-
-  const card = visibleCards[currentIndex];
-
-  if (!confirm("¿Seguro que quieres eliminar esta tarjeta?")) return;
-
-  cards.splice(card.originalIndex, 1);
-  currentIndex = 0;
-
-  saveCards();
-  updateSubjects();
-  renderCard();
-}
-
-subjectFilter.addEventListener("change", function() {
-  currentIndex = 0;
-  showingAnswer = false;
-  renderCard();
+filterSelect.addEventListener("change", () => {
+    currentIndex = 0;
+    render();
 });
 
-updateSubjects();
-renderCard();
+flashcard.addEventListener("click", () => {
+    const list = visibleCards();
+    if (list.length === 0) return;
+    flipped = !flipped;
+    const card = list[currentIndex];
+    if (flipped) {
+        flashcard.classList.add("flipped");
+        cardLabel.textContent = "RESPUESTA";
+        cardContent.textContent = card.answer;
+    } else {
+        flashcard.classList.remove("flipped");
+        cardLabel.textContent = "PREGUNTA";
+        cardContent.textContent = card.question;
+    }
+});
+
+previousButton.addEventListener("click", () => {
+    if (currentIndex > 0) {
+        currentIndex--;
+        render();
+    }
+});
+
+nextButton.addEventListener("click", () => {
+    if (currentIndex < visibleCards().length - 1) {
+        currentIndex++;
+        render();
+    }
+});
+
+learnedButton.addEventListener("click", () => {
+    const list = visibleCards();
+    if (list.length === 0) return;
+    const card = list[currentIndex];
+    card.learned = true;
+    saveCards();
+    showMessage("¡Bien! Marcaste la tarjeta como aprendida.");
+});
+
+deleteButton.addEventListener("click", () => {
+    const list = visibleCards();
+    if (list.length === 0) return;
+    const card = list[currentIndex];
+    const globalIndex = cards.indexOf(card);
+    if (globalIndex !== -1) cards.splice(globalIndex, 1);
+    saveCards();
+    updateFilter();
+    render();
+    showMessage("Tarjeta eliminada.");
+});
+
+loadCards();
+updateFilter();
+render();
